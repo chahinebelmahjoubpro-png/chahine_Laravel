@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,5 +18,11 @@ class DatabaseSeeder extends Seeder
             CategorieSeeder::class,
             LivreSeeder::class,
         ]);
+        foreach (['admin', 'bibliothecaire', 'adherent'] as $role) {
+            User::updateOrCreate(
+                ['email' => $role.'@bibliotech.test'],
+                ['name' => ucfirst($role), 'password' => Hash::make('motdepasse-solide'), 'role' => $role],
+            );
+        }
     }
 }

@@ -44,6 +44,8 @@
                             <i class="fas fa-home"></i> Accueil
                         </a>
                     </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('categories.index') }}">Catégories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('livres.*') ? 'active' : '' }}" href="{{ route('livres.index') }}">
                             <i class="fas fa-book"></i> Catalogue
@@ -63,6 +65,13 @@
                         <i class="fas fa-search"></i>
                     </button>
                 </form>
+                <div class="ms-2">
+                    @auth
+                        <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf<button class="btn btn-sm btn-light">Déconnexion</button></form>
+                    @else
+                        <a class="btn btn-sm btn-light" href="{{ route('login') }}">Connexion</a>
+                    @endauth
+                </div>
             </div>
         </div>
     </nav>

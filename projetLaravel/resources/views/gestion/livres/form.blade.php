@@ -1,0 +1,5 @@
+@csrf
+<input class="form-control mb-2" name="titre" value="{{ old('titre', $livre->titre ?? '') }}" required>
+<select class="form-control mb-2" name="auteur_id">@foreach($auteurs as $auteur)<option value="{{ $auteur->id }}" @selected(old('auteur_id', $livre->auteur_id ?? '') == $auteur->id)>{{ $auteur->nom_complet }}</option>@endforeach</select>
+<select class="form-control mb-2" name="categorie_id">@foreach($categories as $categorie)<option value="{{ $categorie->id }}" @selected(old('categorie_id', $livre->categorie_id ?? '') == $categorie->id)>{{ $categorie->nom }}</option>@endforeach</select>
+<input class="form-control mb-2" name="annee" type="number" value="{{ old('annee', $livre->annee ?? '') }}"><input class="form-control mb-2" name="nb_pages" type="number" value="{{ old('nb_pages', $livre->nb_pages ?? '') }}"><input class="form-control mb-2" name="isbn" value="{{ old('isbn', $livre->isbn ?? '') }}"><textarea class="form-control mb-2" name="resume">{{ old('resume', $livre->resume ?? '') }}</textarea><button class="btn btn-primary">Enregistrer</button>

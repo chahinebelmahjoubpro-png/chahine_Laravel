@@ -23,7 +23,7 @@ return new class extends Migration
             $table->boolean('disponible')->default(true);
             $table->timestamps();
 
-            $table->index(['titre', 'auteur']);
+            $table->index('titre');
             $table->index('disponible');
         });
     }

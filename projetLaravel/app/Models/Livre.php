@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Livre extends Model
 {
@@ -15,7 +16,7 @@ class Livre extends Model
 
     protected $fillable = [
         'titre',
-        'auteur',
+        'auteur_id',
         'annee',
         'nb_pages',
         'isbn',
@@ -42,6 +43,16 @@ class Livre extends Model
         return $this->belongsTo(Categorie::class, 'categorie_id');
     }
 
+    public function auteur(): BelongsTo
+    {
+        return $this->belongsTo(Auteur::class);
+    }
+
+    public function emprunts(): HasMany
+    {
+        return $this->hasMany(Emprunt::class);
+    }
+
     /**
      * Livres que l'on peut emprunter.
      */
@@ -59,7 +70,9 @@ class Livre extends Model
     {
         return $query->where(function (Builder $q) use ($terme) {
             $q->where('titre', 'like', '%'.$terme.'%')
-                ->orWhere('auteur', 'like', '%'.$terme.'%');
+                ->orWhereHas('auteur', fn (Builder $auteur) => $auteur
+                    ->where('nom', 'like', '%'.$terme.'%')
+                    ->orWhere('prenom', 'like', '%'.$terme.'%'));
         });
     }
 
