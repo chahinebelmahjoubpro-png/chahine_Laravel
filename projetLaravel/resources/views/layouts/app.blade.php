@@ -4,31 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#17324d">
 
     <title>{{ isset($title) ? $title . ' - ' : '' }}BiblioTech</title>
 
     {{-- Bootstrap 5 et Font Awesome depuis un CDN : pas de compilation front (npm) nécessaire --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-    <style>
-        .navbar-brand { font-weight: 600; }
-        .card { transition: transform .2s; }
-        .card:hover { transform: translateY(-3px); }
-
-        /* Couverture dessinée en CSS : la couleur vient de la catégorie (base de données) */
-        .book-cover {
-            height: 220px;
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-weight: bold; text-align: center; padding: 20px;
-            background: linear-gradient(135deg, var(--couleur, #6c757d) 0%, #343a40 140%);
-        }
-        .book-title { font-size: 16px; line-height: 1.3; text-shadow: 1px 1px 2px rgba(0,0,0,.4); }
-    </style>
+    <link href="{{ asset('css/app.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar sticky-top">
+        <div class="container-xl">
             <a class="navbar-brand" href="{{ route('home') }}">
                 <i class="fas fa-book-open me-2"></i>BiblioTech
             </a>
@@ -38,17 +26,20 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav me-auto gap-lg-1">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
                             <i class="fas fa-home"></i> Accueil
                         </a>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('categories.index') }}">Catégories</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('livres.*') ? 'active' : '' }}" href="{{ route('livres.index') }}">
                             <i class="fas fa-book"></i> Catalogue
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
+                            Catégories
                         </a>
                     </li>
                     <li class="nav-item">
@@ -56,20 +47,35 @@
                             <i class="fas fa-info-circle"></i> À propos
                         </a>
                     </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
                 </ul>
 
-                <form class="d-flex" action="{{ route('livres.search') }}" method="GET" role="search">
-                    <input class="form-control me-2" type="search" name="q" aria-label="Rechercher"
+                <form class="d-flex navbar-search" action="{{ route('livres.search') }}" method="GET" role="search">
+                    <input class="form-control" type="search" name="q" aria-label="Rechercher"
                            placeholder="Titre ou auteur…" value="{{ request('q') }}">
-                    <button class="btn btn-outline-light" type="submit" aria-label="Lancer la recherche">
+                    <button class="btn" type="submit" aria-label="Lancer la recherche">
                         <i class="fas fa-search"></i>
                     </button>
                 </form>
-                <div class="ms-2">
+                <div class="navbar-account">
                     @auth
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf<button class="btn btn-sm btn-light">Déconnexion</button></form>
+                        @if(auth()->user()->isRole('bibliothecaire', 'admin'))
+                            <a class="account-link" href="{{ route('gestion.livres.index') }}">
+                                <i class="fas fa-table-cells-large"></i><span class="d-none d-xl-inline ms-1">Gestion</span>
+                            </a>
+                        @else
+                            <a class="account-link" href="{{ route('emprunts.mes') }}">
+                                <i class="fas fa-bookmark"></i><span class="d-none d-xl-inline ms-1">Mes emprunts</span>
+                            </a>
+                        @endif
+                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                            @csrf
+                            <button class="btn account-button" title="Se déconnecter" aria-label="Se déconnecter">
+                                <i class="fas fa-arrow-right-from-bracket"></i>
+                            </button>
+                        </form>
                     @else
-                        <a class="btn btn-sm btn-light" href="{{ route('login') }}">Connexion</a>
+                        <a class="btn account-button" href="{{ route('login') }}">Connexion</a>
                     @endauth
                 </div>
             </div>
@@ -77,8 +83,8 @@
     </nav>
 
     @if(isset($breadcrumbs) && count($breadcrumbs) > 0)
-    <nav aria-label="Fil d'Ariane" class="bg-white shadow-sm">
-        <div class="container">
+    <nav aria-label="Fil d'Ariane" class="breadcrumbs-bar">
+        <div class="container-xl">
             <ol class="breadcrumb py-3 mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Accueil</a></li>
                 @foreach($breadcrumbs as $breadcrumb)
@@ -107,9 +113,9 @@
         @yield('content')
     </main>
 
-    <footer class="bg-dark text-light mt-5">
-        <div class="container py-4 d-flex flex-wrap justify-content-between gap-2">
-            <span><i class="fas fa-book-open"></i> BiblioTech — médiathèque (projet pédagogique BTS SIO SLAM)</span>
+    <footer class="site-footer">
+        <div class="container-xl py-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span><i class="fas fa-book-open me-2"></i>BiblioTech — médiathèque</span>
             <small>Laravel {{ app()->version() }} · PHP {{ PHP_VERSION }}</small>
         </div>
     </footer>

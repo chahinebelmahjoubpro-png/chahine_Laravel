@@ -4,11 +4,12 @@
 ])
 
 @section('content')
-<div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+<div class="container-xl">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-            <h1 class="fw-bold mb-1">Catalogue</h1>
-            <p class="text-muted mb-0">
+            <p class="text-uppercase small fw-bold mb-2" style="color:var(--bibliotech-sage);letter-spacing:.12em;">Collection complète</p>
+            <h1 class="display-5 mb-2">Catalogue</h1>
+            <p class="text-secondary mb-0">
                 {{ $stats['totalLivres'] }} livres · {{ $stats['livresDisponibles'] }} disponibles ·
                 {{ $stats['totalCategories'] }} catégories
             </p>

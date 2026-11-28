@@ -86,6 +86,7 @@ class AuteursTest extends TestCase
         $this->assertNotNull($hugo, 'Victor Hugo doit exister dans la table auteurs après le seed.');
         $this->assertCount(2, $hugo->livres, 'Victor Hugo doit avoir 2 livres (Les Misérables, Notre-Dame de Paris).');
         $this->assertSame(1, Auteur::where('nom', 'Hugo')->count(), 'Un même auteur ne doit pas être créé deux fois.');
+        $this->assertSame(0, Livre::whereNull('auteur_id')->count(), 'Chaque livre du catalogue doit avoir un auteur.');
     }
 
     public function test_m3_la_recherche_trouve_un_livre_par_le_nom_de_son_auteur(): void

@@ -7,10 +7,12 @@
 ])
 
 @section('content')
-<div class="container">
-    <div class="card mb-4">
-        <div class="card-body">
-            <h1 class="h3"><i class="fas fa-search"></i> Rechercher un livre</h1>
+<div class="container-xl">
+    <header class="page-heading">
+        <h1 class="display-5 mb-2">Rechercher un livre</h1>
+        <p class="text-secondary mb-0">Recherchez par titre ou par nom d'auteur.</p>
+    </header>
+    <div class="search-panel mb-4 p-3 p-md-4">
             <form action="{{ route('livres.search') }}" method="GET" class="mt-3">
                 <div class="input-group">
                     <input type="text" name="q" class="form-control form-control-lg" aria-label="Titre ou auteur"
@@ -18,7 +20,6 @@
                     <button class="btn btn-primary" type="submit">Rechercher</button>
                 </div>
             </form>
-        </div>
     </div>
 
     @if ($query !== '')

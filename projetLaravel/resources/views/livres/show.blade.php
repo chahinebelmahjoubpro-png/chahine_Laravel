@@ -7,11 +7,11 @@
 ])
 
 @section('content')
-<div class="container">
-    <div class="row">
+<div class="container-xl">
+    <div class="row g-4">
         <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="book-cover" style="height: 360px; --couleur: {{ $livre->categorie->couleur ?? '#6c757d' }}">
+            <div class="card book-card">
+                <div class="book-cover" style="height: 390px; --couleur: {{ $livre->categorie->couleur ?? '#6c757d' }}">
                     <div class="book-title" style="font-size: 18px;">{{ $livre->titre }}</div>
                 </div>
             </div>
@@ -48,6 +48,21 @@
 
                     <h2 class="h5">Résumé</h2>
                     <p>{{ $livre->resume }}</p>
+
+                    @auth
+                        @if ($livre->disponible)
+                            <form method="POST" action="{{ route('livres.emprunter', $livre) }}" class="mt-4">
+                                @csrf
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-bookmark me-1"></i>Emprunter ce livre
+                                </button>
+                            </form>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-primary mt-4">
+                            <i class="fas fa-right-to-bracket me-1"></i>Se connecter pour emprunter
+                        </a>
+                    @endauth
                 </div>
             </div>
         </div>
